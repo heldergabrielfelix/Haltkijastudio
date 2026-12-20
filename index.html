@@ -385,7 +385,7 @@
     align-items:baseline;
     transition:background .3s ease;
   }
-  .work-row:last-child{border-bottom:none;}
+  .work-row:last-child, .work-row:has(+ .convites){border-bottom:none;}
   .work-row:hover{background:rgba(255,255,255,0.025);}
   .work-tag{
     font-family:'JetBrains Mono', monospace;
@@ -395,6 +395,41 @@
   }
   .work-title{font-size:21px; margin:6px 0 0;}
   .work-desc{font-size:15px; line-height:1.7; color:var(--text-1); margin:0;}
+
+  /* ============ CONVITES (prints dos jogos) ============ */
+  .convites{display:grid; grid-template-columns:1fr 1fr; gap:34px; padding:10px 4px 34px;}
+  .convite{margin:0;}
+  .convite .telas{display:grid; gap:10px;}
+  .convite .telas.duas{grid-template-columns:1fr 1fr;}
+  .convite img{display:block; width:100%; height:100%; object-fit:cover; border-radius:14px; box-shadow:0 14px 40px rgba(0,0,0,0.45), 0 0 0 1px rgba(255,255,255,0.10);}
+  .convite .telas.duas img{aspect-ratio:1170/1415;}
+  .convite .telas.uma img{aspect-ratio:1412/836;}
+  .convite figcaption{margin-top:16px; font-size:15px; line-height:1.65; color:var(--text-1);}
+  .convite figcaption strong{display:block; font-family:'Fraunces', serif; font-weight:500; font-size:18.5px; color:var(--text-0); margin-bottom:4px;}
+
+  /* ============ SOM ============ */
+  .som-btn{position:fixed; top:calc(18px + env(safe-area-inset-top,0px)); right:calc(18px + env(safe-area-inset-right,0px)); z-index:20; display:inline-flex; align-items:center; gap:10px; min-height:44px; padding:0 18px; border-radius:999px; border:1px solid rgba(255,255,255,0.20); background:linear-gradient(150deg, rgba(255,255,255,0.14), rgba(255,255,255,0.04)); backdrop-filter:blur(18px) saturate(160%); -webkit-backdrop-filter:blur(18px) saturate(160%); box-shadow:0 10px 30px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.22); color:var(--text-0); font:500 14px 'Manrope', sans-serif; cursor:pointer;}
+  .som-btn:hover{border-color:rgba(217,179,106,0.6);}
+  .eq{display:inline-flex; align-items:flex-end; gap:2px; height:14px;}
+  .eq i{width:2px; height:4px; background:var(--gold);}
+  .tocando .eq i, .entrada .eq i{animation:eq 1.1s ease-in-out infinite;}
+  .eq i:nth-child(2){animation-delay:-.4s !important;}
+  .eq i:nth-child(3){animation-delay:-.75s !important;}
+  @keyframes eq{0%,100%{height:4px;}50%{height:14px;}}
+
+  /* ============ ENTRADA (o clique libera o som) ============ */
+  .entrada{display:none;}
+  .com-entrada .entrada{display:grid;}
+  .com-entrada{overflow:hidden;}
+  .entrada{position:fixed; inset:0; z-index:50; place-items:center; padding:24px; background:rgba(4,6,12,0.45); transition:opacity .6s ease, visibility .6s;}
+  .entrada.saindo{opacity:0; visibility:hidden;}
+  .entrada .painel{width:min(420px,100%); padding:42px 34px 34px; text-align:center;}
+  .entrada .painel img{width:112px; margin:0 auto; display:block; filter:drop-shadow(0 0 26px rgba(217,179,106,0.3));}
+  .entrada p{font:400 22px/1.4 'Fraunces', serif; color:var(--text-0); margin:24px 0 26px;}
+  .entrada .com{display:inline-flex; align-items:center; gap:12px; min-height:48px; padding:0 28px; border-radius:999px; border:1px solid var(--gold); background:rgba(217,179,106,0.16); color:var(--text-0); font:600 16px 'Manrope', sans-serif; cursor:pointer;}
+  .entrada .com:hover{background:rgba(217,179,106,0.32);}
+  .entrada .sem{display:block; margin:14px auto 0; min-height:44px; padding:0 12px; background:none; border:0; color:var(--text-1); font:500 15px 'Manrope', sans-serif; text-decoration:underline; text-underline-offset:5px; text-decoration-color:rgba(240,226,195,0.3); cursor:pointer;}
+  .entrada .sem:hover{color:var(--text-0);}
 
   /* ============ TRAJETÓRIA ============ */
   .timeline{padding:8px 40px;}
@@ -587,6 +622,9 @@
     main{padding:0 22px;}
     .estudio-panel{padding:34px 28px;}
     .works{padding:10px 26px;}
+    .convites{grid-template-columns:1fr; gap:30px;}
+    .som-btn{width:44px; padding:0; justify-content:center;}
+    .som-btn .rotulo{display:none;}
     .origem-intro,.origem-card{padding:32px 26px;}
     .scroll-cue{display:none;}
     .hero{min-height:88vh;}
@@ -599,10 +637,12 @@
     .scroll-cue span{animation:none;}
     .reveal{transition:none; opacity:1; transform:none;}
     .card{transition:none;}
+    .eq i{animation:none !important;}
   }
 
   :focus-visible{outline:2px solid var(--gold); outline-offset:3px;}
 </style>
+<script>try{ if(!sessionStorage.getItem('hk-entrou')) document.documentElement.classList.add('com-entrada'); }catch(e){ document.documentElement.classList.add('com-entrada'); }</script>
 </head>
 <body>
 
@@ -613,6 +653,18 @@
 <div id="scrim" aria-hidden="true"></div>
 <canvas id="space" aria-hidden="true"></canvas>
 <div id="grain" aria-hidden="true"></div>
+
+<button type="button" class="som-btn" id="som" aria-pressed="false" aria-label="Ligar trilha sonora"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span class="rotulo">Som</span></button>
+<audio id="trilha" loop preload="none"><source src="som-ambiente.m4a" type="audio/mp4"></audio>
+
+<div class="entrada" id="entrada" role="dialog" aria-modal="true" aria-labelledby="entrada-txt">
+  <div class="glass painel">
+    <img src="logo-light.png" alt="HALTKIJA Studio" />
+    <p id="entrada-txt">Este site tem trilha sonora.</p>
+    <button type="button" class="com" id="entrar-som"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>Entrar com som</button>
+    <button type="button" class="sem" id="entrar-mudo">Entrar sem som</button>
+  </div>
+</div>
 
 <main>
 
@@ -693,6 +745,21 @@
           <h3 class="work-title">Experiências gamificadas</h3>
           <p class="work-desc">Convites e peças interativas em HTML5 com mecânica de jogo — experiências únicas, feitas sob medida para ocasiões especiais.</p>
         </div>
+      </div>
+      <div class="convites">
+        <figure class="convite">
+          <div class="telas duas">
+            <img src="trabalhos/convite-helder-capa.webp" alt="Capa do convite Helder faz 42, com foto em luz vermelha" width="720" height="871" loading="lazy" />
+            <img src="trabalhos/convite-helder-jogo.webp" alt="Jogo Chopp 42: uma torneira enche a caneca até a linha dourada" width="720" height="871" loading="lazy" />
+          </div>
+          <figcaption><strong>Helder faz 42</strong>Convite com jogo, trilha sonora e confirmação de presença. Quem joga uma partida libera o endereço da festa.</figcaption>
+        </figure>
+        <figure class="convite">
+          <div class="telas uma">
+            <img src="trabalhos/convite-betinho-jogo.webp" alt="Jogo Betinho Party: personagem em 8 bits pula plataformas em uma festa neon" width="1200" height="710" loading="lazy" />
+          </div>
+          <figcaption><strong>Betinho Party</strong>Convite em forma de jogo de plataforma, em 8 bits. O convidado junta os chopes pelo caminho e, no fim da fase, descobre a festa.</figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -959,6 +1026,30 @@
       });
     });
   }
+})();
+</script>
+
+<script>
+/* trilha sonora: o navegador só libera o som depois de um clique, por isso a tela de entrada */
+(() => {
+  const raiz = document.documentElement, btn = document.getElementById('som'), audio = document.getElementById('trilha'), entrada = document.getElementById('entrada'), ALVO = 0.35;
+  let ligado = false, fade = null;
+  const guardar = (onde, k, v) => { try { onde().setItem(k, v); } catch (e) {} };
+  const rampa = (para, fim) => { clearInterval(fade); fade = setInterval(() => { const falta = para - audio.volume; if (Math.abs(falta) <= 0.02) { audio.volume = para; clearInterval(fade); if (fim) fim(); } else audio.volume = Math.min(1, Math.max(0, audio.volume + Math.sign(falta) * 0.02)); }, 60); };
+  const pintar = () => { btn.setAttribute('aria-pressed', ligado); btn.setAttribute('aria-label', ligado ? 'Desligar trilha sonora' : 'Ligar trilha sonora'); btn.classList.toggle('tocando', ligado); };
+  const ligar = () => { audio.volume = 0; audio.play().then(() => { ligado = true; pintar(); rampa(ALVO); }).catch(() => { ligado = false; pintar(); }); };
+  const desligar = () => { ligado = false; pintar(); rampa(0, () => audio.pause()); };
+  btn.addEventListener('click', () => { ligado ? desligar() : ligar(); });
+  document.addEventListener('visibilitychange', () => { if (!ligado) return; if (document.hidden) audio.pause(); else audio.play().catch(() => {}); });
+  if (!raiz.classList.contains('com-entrada')) { entrada.remove(); return; }
+  const entrar = comSom => { guardar(() => sessionStorage, 'hk-entrou', '1'); if (comSom) ligar(); entrada.classList.add('saindo'); raiz.classList.remove('com-entrada'); entrada.style.display = 'grid'; setTimeout(() => entrada.remove(), 650); };
+  document.getElementById('entrar-som').addEventListener('click', () => entrar(true));
+  document.getElementById('entrar-mudo').addEventListener('click', () => entrar(false));
+  entrada.addEventListener('keydown', e => {
+    if (e.key === 'Escape') entrar(false);
+    if (e.key === 'Tab') { const a = document.getElementById('entrar-som'), b = document.getElementById('entrar-mudo'); e.preventDefault(); (document.activeElement === a ? b : a).focus(); }
+  });
+  document.getElementById('entrar-som').focus({ focusVisible: false });
 })();
 </script>
 
