@@ -59,13 +59,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <!-- Google Analytics (GA4) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-Z558WH75E7"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-Z558WH75E7');
-</script>
 <style>
   :root{
     --bg-0:#04060c;
@@ -432,6 +425,15 @@
   .entrada .sem{display:block; margin:14px auto 0; min-height:44px; padding:0 12px; background:none; border:0; color:var(--text-1); font:500 15px 'Manrope', sans-serif; text-decoration:underline; text-underline-offset:5px; text-decoration-color:rgba(240,226,195,0.3); cursor:pointer;}
   .entrada .sem:hover{color:var(--text-0);}
 
+  /* ============ AVISO DE COOKIES ============ */
+  .cookies{position:fixed; left:calc(18px + env(safe-area-inset-left,0px)); bottom:calc(18px + env(safe-area-inset-bottom,0px)); z-index:15; width:min(400px, calc(100vw - 36px)); padding:20px 22px 16px; border-radius:20px;}
+  .cookies[hidden], .com-entrada .cookies{display:none;}
+  .cookies p{margin:0; font-size:14.5px; line-height:1.6; color:var(--text-0);}
+  .cookies p a{color:var(--gold-soft); text-underline-offset:3px;}
+  .cookies .acoes{display:flex; gap:10px; margin-top:14px;}
+  .cookies button{flex:1; min-height:44px; padding:0 16px; border-radius:999px; border:1px solid rgba(217,179,106,0.75); background:rgba(217,179,106,0.14); color:var(--text-0); font:600 14.5px 'Manrope', sans-serif; cursor:pointer; transition:background .25s ease;}
+  .cookies button:hover{background:rgba(217,179,106,0.30);}
+
   /* ============ TRAJETÓRIA ============ */
   .timeline{padding:8px 40px;}
   .tl-item{
@@ -600,7 +602,7 @@
     margin:0 auto 14px;
     opacity:0.7;
   }
-  footer nav{display:flex; justify-content:center; gap:8px 28px; margin-top:10px;}
+  footer nav{display:flex; flex-wrap:wrap; justify-content:center; gap:8px 28px; margin-top:10px;}
   footer nav a{display:inline-flex; align-items:center; min-height:44px; padding:0 6px; color:var(--text-1); text-decoration:none; transition:color .25s ease;}
   footer nav a:hover{color:var(--gold-soft);}
 
@@ -668,6 +670,11 @@
     <button type="button" class="com" id="entrar-som"><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>Entrar com som</button>
     <button type="button" class="sem" id="entrar-mudo">Entrar sem som</button>
   </div>
+</div>
+
+<div class="glass cookies" id="cookies" role="region" aria-label="Aviso de cookies" hidden>
+  <p>Posso contar sua visita com o Google Analytics? Não é usado para anúncio. <a href="privacidade.html">Saiba mais</a></p>
+  <div class="acoes"><button type="button" id="cookies-sim">Aceitar</button><button type="button" id="cookies-nao">Recusar</button></div>
 </div>
 
 <main>
@@ -853,9 +860,10 @@
 <footer>
   <img src="logo-light.png" alt="" aria-hidden="true" />
   HALTKIJA Studio · São Paulo · haltkija.com.br
-  <nav aria-label="Redes sociais">
+  <nav aria-label="Redes sociais e privacidade">
     <a href="https://www.instagram.com/haltkijastudio" target="_blank" rel="noopener noreferrer">Instagram</a>
     <a href="https://www.facebook.com/profile.php?id=61597694347094" target="_blank" rel="noopener noreferrer">Facebook</a>
+    <a href="privacidade.html">Privacidade</a>
   </nav>
 </footer>
 
@@ -1060,6 +1068,8 @@
   document.getElementById('entrar-som').focus({ focusVisible: false });
 })();
 </script>
+
+<script src="cookies.js"></script>
 
 </body>
 </html>
